@@ -1,15 +1,17 @@
 "use client";
 
 import { Canvas, useThree } from "@react-three/fiber";
-import { OrbitControls } from "@react-three/drei";
+import { OrbitControls, useTexture } from "@react-three/drei";
 import Dog from "@/components/Dog";
 import { Suspense, useEffect } from "react";
+import { normalMap } from "three/tsl";
 
 // Helper component useThree access karne ke liye
 function CameraLogger() {
   const { camera, scene, gl } = useThree();
   console.log("Camera", camera.position);
-  camera.position.z = 0.7;
+  camera.position.z = 0.6;
+
   return null;
 }
 
