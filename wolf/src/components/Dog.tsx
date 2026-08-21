@@ -2,25 +2,33 @@
 
 import { useGLTF, useTexture } from "@react-three/drei";
 import * as THREE from "three";
-import { normalMap } from "three/tsl";
 
 const MODEL_URL = "/models/dog.drc.glb";
 
 export default function Dog() {
   const { scene } = useGLTF(MODEL_URL);
 
-  const texture = useTexture({
-    normalMap: "/dog_normals.jpg",
+  const [normalMap, sampleMatCap] = useTexture([
+    "/dog_normals.jpg",
+    "/matcap/mat-2.png",
+  ]).map((texture) => {
+    texture.flipY = false;
+    texture.colorSpace = THREE.SRGBColorSpace;
+    return texture;
+  });
+
+  const dogmatiail = new THREE.MeshMatcapMaterial({
+    normalMap: normalMap,
+    matcap: sampleMatCap,
   });
 
   scene.traverse((child) => {
     if (child.name.includes("DOG")) {
       // child.material = new THREE.MeshBasicMaterial({ color: 0x00ff00 });
-      (child as THREE.Mesh).material = new THREE.MeshMatcapMaterial({
-        normalMap: texture.normalMap,
-        color: 0x00ff00,
-      });
-      texture.normalMap.flipY = false;
+      (child as THREE.Mesh).material = dogmatiail;
+
+      // texture.normalMap.flipY = false;
+      // texture.sampleMatCap.colorSpace = THREE.SRGBColorSpace;
     }
   });
 
