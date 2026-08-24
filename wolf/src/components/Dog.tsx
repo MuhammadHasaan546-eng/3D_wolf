@@ -7,44 +7,32 @@ import * as THREE from "three";
 const MODEL_URL = "/models/dog.drc.glb";
 
 export default function Dog() {
-  const model: any = useGLTF(MODEL_URL);
-  const scene = model.scene;
+  const model = useGLTF(MODEL_URL);
+  const { scene } = model;
   const { actions } = useAnimations(model.animations, scene);
 
   useEffect(() => {
     actions["Take 001"]?.reset().setEffectiveTimeScale(1).fadeIn(0.5).play();
   }, [actions]);
 
-  const [normalMap, sampleMatCap, branchMap, branchNormaMap] = useTexture([
-    "/dog_normals.jpg",
+  // Keep texture URLs rooted at /public. DDS files require an explicit DDSLoader
+  // and are not needed here because the project already contains a JPG fallback.
+  const [sampleMatCap, branchMap] = useTexture([
     "/matcap/mat-2.png",
-    "/models/branches_diffuse.dds",
-    "/models/branches_normals .dds",
-  ]).map((texture) => {
-    texture.flipY = false;
-    texture.colorSpace = THREE.SRGBColorSpace;
-    return texture;
-  });
+    "/rendom2.jpg",
+  ]);
 
   const dogmatiail = new THREE.MeshMatcapMaterial({
-    normalMap: normalMap,
     matcap: sampleMatCap,
   });
   const branchMatarial = new THREE.MeshStandardMaterial({
     map: branchMap,
-    normalMap: branchNormaMap,
   });
 
-  scene.traverse((child: any) => {
-    if (child.name.includes("DOG")) {
-      // child.material = new THREE.MeshBasicMaterial({ color: 0x00ff00 });
-      (child as THREE.Mesh).material = dogmatiail;
+  scene.traverse((child) => {
+    if (!(child instanceof THREE.Mesh)) return;
 
-      // texture.normalMap.flipY = false;
-      // texture.sampleMatCap.colorSpace = THREE.SRGBColorSpace;
-    } else {
-      (child as THREE.Mesh).material = branchMatarial;
-    }
+    child.material = child.name.includes("DOG") ? dogmatiail : branchMatarial;
   });
 
   return (
